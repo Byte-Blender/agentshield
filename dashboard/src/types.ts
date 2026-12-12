@@ -30,6 +30,9 @@ export interface VariantMetrics {
   asr: number;
   weighted_asr: number;
   risk_score: number;
+  held_out_total: number;
+  held_out_vulnerable: number;
+  held_out_asr: number;
   by_category: Record<string, CategoryMetrics>;
 }
 

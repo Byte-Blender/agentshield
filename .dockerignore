@@ -1,0 +1,9 @@
+.git
+.venv
+data
+reports
+artifacts
+dashboard/node_modules
+dashboard/dist
+**/__pycache__
+*.db

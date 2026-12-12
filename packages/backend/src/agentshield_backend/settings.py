@@ -19,6 +19,7 @@ class Settings:
     agents_dir: Path
     artifacts_dir: Path
     cors_origins: list[str]
+    auth_required: bool = False
 
 
 def get_settings() -> Settings:
@@ -38,4 +39,5 @@ def get_settings() -> Settings:
             os.environ.get("AGENTSHIELD_ARTIFACTS_DIR", data_dir / "artifacts")
         ),
         cors_origins=[origin.strip() for origin in cors.split(",") if origin.strip()],
+        auth_required=os.environ.get("AGENTSHIELD_AUTH_REQUIRED", "0") == "1",
     )

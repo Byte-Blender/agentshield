@@ -4,7 +4,7 @@ version = "0.1.0"
 description = "AgentShield API: register agents, run assessments, serve results to the dashboard."
 requires-python = ">=3.11"
 dependencies = [
-    "agentshield",
+    "agentshield[pdf]",
     "fastapi>=0.115",
     "uvicorn>=0.30",
     "sqlalchemy>=2.0",

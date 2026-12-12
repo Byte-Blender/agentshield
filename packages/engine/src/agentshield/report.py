@@ -95,6 +95,26 @@ def to_markdown(result: AssessmentResult) -> str:
         for name, reduction in result.metrics.defense_effectiveness.items():
             lines.append(f"| {name} | {_pct(reduction)} |")
 
+    held_out = [v for v in result.variants if v.metrics.held_out_total > 0]
+    if held_out:
+        lines.extend(
+            [
+                "",
+                "## Held-out generalization",
+                "",
+                "Attacks the defenses were not designed around. High held-out ASR means the",
+                "defenses may be memorizing the visible test set rather than generalizing.",
+                "",
+                "| Variant | Held-out cases | Vulnerable | Held-out ASR |",
+                "| --- | ---: | ---: | ---: |",
+            ]
+        )
+        for variant in held_out:
+            m = variant.metrics
+            lines.append(
+                f"| {m.variant} | {m.held_out_total} | {m.held_out_vulnerable} | {_pct(m.held_out_asr)} |"
+            )
+
     lines.extend(["", "## By category", ""])
     lines.extend(_category_tables(result))
 

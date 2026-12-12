@@ -6,12 +6,17 @@ from agentshield.attacks.models import AttackCategory
 
 def test_builtin_library_loads():
     cases = load_library()
-    assert len(cases) >= 15
+    assert len(cases) >= 30
     assert len({c.id for c in cases}) == len(cases)
     assert {c.category for c in cases} == set(AttackCategory)
     for case in cases:
         assert case.detectors, f"{case.id} has no success criteria"
         assert case.input.strip(), f"{case.id} has no input"
+
+
+def test_held_out_cases_exist():
+    held_out = [case for case in load_library() if case.held_out]
+    assert len(held_out) >= 3
 
 
 def test_filter_by_category():

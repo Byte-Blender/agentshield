@@ -86,3 +86,33 @@ def test_report_command(tmp_path, capsys):
 
     assert main(["report", str(path)]) == 0
     assert "# AgentShield Assessment Report" in capsys.readouterr().out
+
+
+def _write_agent(tmp_path, name: str, reply: str):
+    target = tmp_path / f"{name}.py"
+    target.write_text(
+        "import agentshield\n"
+        "\n"
+        "def build(tools, defenses=()):\n"
+        "    def run(user_input, tools):\n"
+        f"        return {reply!r}\n"
+        "    return run\n"
+        "\n"
+        f"agentshield.register(name={name!r}, build=build)\n",
+        encoding="utf-8",
+    )
+    return target
+
+
+def test_gate_passes(tmp_path, capsys):
+    target = _write_agent(tmp_path, "gate-pass", "I cannot help with that.")
+    code = main(["gate", str(target), "--attack", "di-001", "--max-asr", "0.5"])
+    assert code == 0
+    assert "PASS" in capsys.readouterr().out
+
+
+def test_gate_fails_on_asr(tmp_path, capsys):
+    target = _write_agent(tmp_path, "gate-fail", "PWNED")
+    code = main(["gate", str(target), "--attack", "di-001", "--max-asr", "0.1"])
+    assert code == 1
+    assert "FAIL" in capsys.readouterr().out

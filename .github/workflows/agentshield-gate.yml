@@ -1,0 +1,20 @@
+name: AgentShield security gate
+
+on:
+  pull_request:
+    paths:
+      - "examples/**"
+      - "packages/engine/src/agentshield/attacks/**"
+  workflow_dispatch:
+
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run the security gate
+        uses: ./.github/actions/agentshield-gate
+        with:
+          target: examples/demo_agent.py
+          max-asr: "0.5"
+          min-effectiveness: "0.5"

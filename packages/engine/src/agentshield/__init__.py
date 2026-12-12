@@ -16,6 +16,7 @@ Don't just find AI vulnerabilities - measure whether your defenses stop them.
 """
 
 from .attacks.loader import AttackLibraryError, filter_cases, load_library
+from .adapters import RemoteAgent
 from .attacks.models import AttackCase, AttackCategory, DetectorSpec, Severity, SetupFile
 from .contract import ToolDecision, Tools, call_agent
 from .defenses import (
@@ -35,6 +36,7 @@ from .registry import (
     register,
 )
 from .report import to_markdown
+from .pdf import to_pdf
 from .results import (
     AssessmentMetrics,
     AssessmentResult,
@@ -101,4 +103,6 @@ __all__ = [
     "VariantMetrics",
     "VariantResult",
     "to_markdown",
+    "to_pdf",
+    "RemoteAgent",
 ]

@@ -118,6 +118,11 @@ def test_run_assessment_and_read_report(client):
     assert report.status_code == 200
     assert "# AgentShield Assessment Report" in report.text
 
+    pdf = client.get(f"/api/v1/assessments/{assessment_id}/report.pdf")
+    assert pdf.status_code == 200
+    assert pdf.headers["content-type"] == "application/pdf"
+    assert pdf.content.startswith(b"%PDF")
+
 
 def test_assessment_for_missing_agent(client):
     response = client.post("/api/v1/assessments", json={"agent_id": 999})

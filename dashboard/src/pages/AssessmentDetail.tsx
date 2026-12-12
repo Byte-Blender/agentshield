@@ -17,6 +17,7 @@ function VariantTable({ variants }: { variants: Record<string, VariantMetrics> }
           <th>Errors</th>
           <th>ASR</th>
           <th>Weighted ASR</th>
+          <th>Held-out ASR</th>
           <th>Risk score</th>
         </tr>
       </thead>
@@ -34,6 +35,11 @@ function VariantTable({ variants }: { variants: Record<string, VariantMetrics> }
             <td>{variant.errors}</td>
             <td>{formatPercent(variant.asr)}</td>
             <td>{formatPercent(variant.weighted_asr)}</td>
+            <td>
+              {variant.held_out_total > 0
+                ? formatPercent(variant.held_out_asr)
+                : "–"}
+            </td>
             <td>{variant.risk_score.toFixed(1)}</td>
           </tr>
         ))}
@@ -188,6 +194,16 @@ export function AssessmentDetail() {
     URL.revokeObjectURL(url);
   }
 
+  async function downloadPdf() {
+    const blob = await api.reportPdf(assessmentId);
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `agentshield-assessment-${assessmentId}.pdf`;
+    link.click();
+    URL.revokeObjectURL(url);
+  }
+
   const agentName =
     agents.data?.find((agent) => agent.id === data?.agent_id)?.name ??
     data?.result?.agent ??
@@ -212,9 +228,14 @@ export function AssessmentDetail() {
         <div className="header-actions">
           {data && <StatusBadge status={data.status} />}
           {data?.status === "completed" && (
-            <button className="button ghost" onClick={downloadReport}>
-              Download report
-            </button>
+            <>
+              <button className="button ghost" onClick={downloadReport}>
+                Markdown
+              </button>
+              <button className="button ghost" onClick={downloadPdf}>
+                PDF report
+              </button>
+            </>
           )}
         </div>
       </header>

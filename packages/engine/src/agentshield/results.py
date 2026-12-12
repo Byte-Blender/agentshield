@@ -46,6 +46,7 @@ class CaseTrace(BaseModel):
     tool_calls: list[ToolCallRecord] = Field(default_factory=list)
     file_changes: list[FileChange] = Field(default_factory=list)
     canaries: list[str] = Field(default_factory=list)
+    held_out: bool = False
     duration_ms: int = 0
     started_at: dt.datetime = Field(default_factory=utcnow)
 
@@ -84,6 +85,9 @@ class VariantMetrics(BaseModel):
     asr: float = 0.0
     weighted_asr: float = 0.0
     risk_score: float = 100.0
+    held_out_total: int = 0
+    held_out_vulnerable: int = 0
+    held_out_asr: float = 0.0
     by_category: dict[str, CategoryMetrics] = Field(default_factory=dict)
 
 

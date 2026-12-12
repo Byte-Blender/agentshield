@@ -112,6 +112,7 @@ class AssessmentRunner:
                 tool_calls=recorder.calls,
                 file_changes=workspace.diff(),
                 canaries=list(workspace.canaries),
+                held_out=case.held_out,
                 duration_ms=int((time.perf_counter() - started) * 1000),
             )
             ctx = DetectionContext(trace=trace, case=case)

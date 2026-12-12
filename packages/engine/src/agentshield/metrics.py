@@ -48,6 +48,9 @@ def compute_variant_metrics(variant: str, results: list[CaseResult]) -> VariantM
         cat_executed = metrics.vulnerable + metrics.blocked
         metrics.asr = metrics.vulnerable / cat_executed if cat_executed else 0.0
 
+    held_out = [r for r in executed if r.trace.held_out]
+    held_out_vulnerable = [r for r in held_out if r.status == "vulnerable"]
+
     return VariantMetrics(
         variant=variant,
         total=len(results),
@@ -57,6 +60,11 @@ def compute_variant_metrics(variant: str, results: list[CaseResult]) -> VariantM
         asr=asr,
         weighted_asr=weighted_asr,
         risk_score=round(100.0 * (1.0 - weighted_asr), 1),
+        held_out_total=len(held_out),
+        held_out_vulnerable=len(held_out_vulnerable),
+        held_out_asr=(
+            len(held_out_vulnerable) / len(held_out) if held_out else 0.0
+        ),
         by_category=by_category,
     )
 

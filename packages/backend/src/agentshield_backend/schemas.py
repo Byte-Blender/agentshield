@@ -52,3 +52,32 @@ class AssessmentSummary(BaseModel):
 
 class AssessmentOut(AssessmentSummary):
     result: AssessmentResult | None = None
+
+
+class RegisterRequest(BaseModel):
+    email: str = Field(max_length=320)
+    password: str = Field(min_length=8, max_length=200)
+
+
+class ApiKeyResponse(BaseModel):
+    user_id: int
+    email: str
+    plan: str
+    api_key: str = Field(description="Shown once - store it securely.")
+
+
+class PlanOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    key: str
+    name: str
+    price_inr: str
+    max_agents: int | None
+    max_assessments_per_month: int | None
+    includes: list[str]
+
+
+class UsageOut(BaseModel):
+    plan: PlanOut
+    agents: int
+    assessments_this_month: int

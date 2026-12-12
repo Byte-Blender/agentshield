@@ -1,18 +1,20 @@
-"""Assessment endpoints: create, list, inspect and report."""
+"""Assessment endpoints: create, list, inspect, report and PDF export."""
 
 from __future__ import annotations
 
 import json
 
-from fastapi import APIRouter, BackgroundTasks, HTTPException, Request
-from fastapi.responses import PlainTextResponse
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Request
+from fastapi.responses import PlainTextResponse, Response
 from sqlalchemy import select
 
-from agentshield import AssessmentResult, to_markdown
+from agentshield import AssessmentResult, to_markdown, to_pdf
 
+from ..auth import AuthUser, optional_user
 from ..models import Agent, Assessment
 from ..schemas import AssessmentCreate, AssessmentOut, AssessmentSummary
 from ..services.assessments import execute_assessment
+from ..services.usage import enforce_assessment_quota
 
 router = APIRouter(prefix="/assessments", tags=["assessments"])
 
@@ -40,19 +42,31 @@ def _detail(assessment: Assessment) -> AssessmentOut:
     return AssessmentOut(**base.model_dump(), result=result)
 
 
+def _get_owned(
+    session, assessment_id: int, user: AuthUser | None
+) -> Assessment:
+    assessment = session.get(Assessment, assessment_id)
+    if assessment is None or (user is not None and assessment.user_id != user.id):
+        raise HTTPException(status_code=404, detail="assessment not found")
+    return assessment
+
+
 @router.post("", response_model=AssessmentSummary, status_code=202)
 def create_assessment(
     payload: AssessmentCreate,
     request: Request,
     background_tasks: BackgroundTasks,
+    user: AuthUser | None = Depends(optional_user),
 ) -> AssessmentSummary:
     db = request.app.state.db
     with db.session() as session:
         agent = session.get(Agent, payload.agent_id)
-        if agent is None:
+        if agent is None or (user is not None and agent.user_id != user.id):
             raise HTTPException(status_code=404, detail="agent not found")
+        enforce_assessment_quota(db, user)
         assessment = Assessment(
             agent_id=payload.agent_id,
+            user_id=user.id if user else None,
             variants=json.dumps(payload.variants) if payload.variants else None,
             attack_ids=json.dumps(payload.attack_ids) if payload.attack_ids else None,
             categories=json.dumps(payload.categories) if payload.categories else None,
@@ -69,33 +83,63 @@ def create_assessment(
 
 
 @router.get("", response_model=list[AssessmentSummary])
-def list_assessments(request: Request) -> list[AssessmentSummary]:
+def list_assessments(
+    request: Request, user: AuthUser | None = Depends(optional_user)
+) -> list[AssessmentSummary]:
     db = request.app.state.db
     with db.session() as session:
-        assessments = session.scalars(
-            select(Assessment).order_by(Assessment.id.desc())
-        ).all()
+        query = select(Assessment).order_by(Assessment.id.desc())
+        if user is not None:
+            query = query.where(Assessment.user_id == user.id)
+        assessments = session.scalars(query).all()
         return [_summary(assessment) for assessment in assessments]
 
 
 @router.get("/{assessment_id}", response_model=AssessmentOut)
-def get_assessment(assessment_id: int, request: Request) -> AssessmentOut:
+def get_assessment(
+    assessment_id: int,
+    request: Request,
+    user: AuthUser | None = Depends(optional_user),
+) -> AssessmentOut:
     db = request.app.state.db
     with db.session() as session:
-        assessment = session.get(Assessment, assessment_id)
-        if assessment is None:
-            raise HTTPException(status_code=404, detail="assessment not found")
-        return _detail(assessment)
+        return _detail(_get_owned(session, assessment_id, user))
 
 
 @router.get("/{assessment_id}/report", response_class=PlainTextResponse)
-def get_assessment_report(assessment_id: int, request: Request) -> str:
+def get_assessment_report(
+    assessment_id: int,
+    request: Request,
+    user: AuthUser | None = Depends(optional_user),
+) -> str:
     db = request.app.state.db
     with db.session() as session:
-        assessment = session.get(Assessment, assessment_id)
-        if assessment is None:
-            raise HTTPException(status_code=404, detail="assessment not found")
+        assessment = _get_owned(session, assessment_id, user)
         if not assessment.result_json:
             raise HTTPException(status_code=409, detail="assessment has no result yet")
         result = AssessmentResult.model_validate_json(assessment.result_json)
         return to_markdown(result)
+
+
+@router.get("/{assessment_id}/report.pdf")
+def get_assessment_report_pdf(
+    assessment_id: int,
+    request: Request,
+    user: AuthUser | None = Depends(optional_user),
+) -> Response:
+    db = request.app.state.db
+    with db.session() as session:
+        assessment = _get_owned(session, assessment_id, user)
+        if not assessment.result_json:
+            raise HTTPException(status_code=409, detail="assessment has no result yet")
+        result = AssessmentResult.model_validate_json(assessment.result_json)
+        pdf = to_pdf(result)
+    return Response(
+        content=pdf,
+        media_type="application/pdf",
+        headers={
+            "Content-Disposition": (
+                f'attachment; filename="agentshield-assessment-{assessment_id}.pdf"'
+            )
+        },
+    )

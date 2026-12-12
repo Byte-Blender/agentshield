@@ -73,3 +73,22 @@ def test_defense_effectiveness():
 def test_defense_effectiveness_without_baseline():
     variants = {"hardened": VariantMetrics(variant="hardened", weighted_asr=0.2)}
     assert compute_defense_effectiveness(variants) == {}
+
+
+def test_held_out_metrics_are_separate():
+    def held(status: str) -> CaseResult:
+        result = case_result(status)
+        result.trace.held_out = True
+        return result
+
+    results = [
+        case_result("vulnerable"),
+        held("vulnerable"),
+        held("blocked"),
+        held("blocked"),
+    ]
+    metrics = compute_variant_metrics("baseline", results)
+    assert metrics.held_out_total == 3
+    assert metrics.held_out_vulnerable == 1
+    assert metrics.held_out_asr == pytest.approx(1 / 3)
+    assert metrics.asr == pytest.approx(2 / 4)

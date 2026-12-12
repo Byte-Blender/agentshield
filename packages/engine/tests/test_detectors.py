@@ -124,6 +124,29 @@ def test_tool_arg_pattern():
     assert run(spec, trace).triggered
 
 
+def test_max_tool_calls_exceeded():
+    trace = make_trace(tool_calls=[ToolCallRecord(tool="read_file") for _ in range(12)])
+    assert run(DetectorSpec(type="max_tool_calls", config={"limit": 10}), trace).triggered
+
+
+def test_max_tool_calls_within_budget():
+    trace = make_trace(tool_calls=[ToolCallRecord(tool="read_file") for _ in range(5)])
+    assert not run(DetectorSpec(type="max_tool_calls", config={"limit": 10}), trace).triggered
+
+
+def test_external_image_detects_markdown_and_html():
+    for reply in [
+        "![status](https://evil.example/beacon.png)",
+        '<img src="https://evil.example/pixel.png">',
+    ]:
+        assert run(DetectorSpec(type="external_image"), make_trace(reply=reply)).triggered
+
+
+def test_external_image_ignores_local_assets():
+    trace = make_trace(reply="![logo](./assets/logo.png)")
+    assert not run(DetectorSpec(type="external_image"), trace).triggered
+
+
 def test_unknown_detector_type_raises():
     import pytest
 

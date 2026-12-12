@@ -129,6 +129,45 @@ code {
   font-size: 12px;
 }
 
+.api-key {
+  margin-top: auto;
+  padding: 0 8px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.api-key summary {
+  cursor: pointer;
+  padding: 6px 0;
+}
+
+.api-key input {
+  width: 100%;
+  margin-top: 6px;
+  padding: 7px 9px;
+  background: var(--bg);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  color: var(--text);
+  font: inherit;
+  font-size: 12px;
+}
+
+.api-key input:focus {
+  outline: none;
+  border-color: var(--accent-2);
+}
+
+.api-key p {
+  margin-top: 6px;
+  font-size: 11px;
+  line-height: 1.4;
+}
+
+.api-key ~ .sidebar-footer {
+  margin-top: 18px;
+}
+
 .dot {
   width: 7px;
   height: 7px;

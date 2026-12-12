@@ -10,6 +10,22 @@ import type {
 const API_BASE =
   (import.meta.env.VITE_API_BASE as string | undefined) ?? "http://127.0.0.1:8000";
 
+const API_KEY_STORAGE = "agentshield_api_key";
+
+export function getStoredApiKey(): string {
+  return localStorage.getItem(API_KEY_STORAGE) ?? "";
+}
+
+export function storeApiKey(key: string): void {
+  if (key) localStorage.setItem(API_KEY_STORAGE, key);
+  else localStorage.removeItem(API_KEY_STORAGE);
+}
+
+function authHeaders(): Record<string, string> {
+  const apiKey = getStoredApiKey();
+  return apiKey ? { "X-API-Key": apiKey } : {};
+}
+
 export class ApiError extends Error {
   status: number;
 
@@ -21,6 +37,9 @@ export class ApiError extends Error {
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const headers = new Headers(init?.headers);
+  for (const [name, value] of Object.entries(authHeaders())) {
+    headers.set(name, value);
+  }
   if (init?.body && !headers.has("Content-Type")) {
     headers.set("Content-Type", "application/json");
   }
@@ -57,9 +76,20 @@ export const api = {
       body: JSON.stringify(payload),
     }),
   report: async (id: number): Promise<string> => {
-    const response = await fetch(`${API_BASE}/api/v1/assessments/${id}/report`);
+    const response = await fetch(
+      `${API_BASE}/api/v1/assessments/${id}/report`,
+      { headers: authHeaders() },
+    );
     if (!response.ok) throw new ApiError(response.status, response.statusText);
     return response.text();
+  },
+  reportPdf: async (id: number): Promise<Blob> => {
+    const response = await fetch(
+      `${API_BASE}/api/v1/assessments/${id}/report.pdf`,
+      { headers: authHeaders() },
+    );
+    if (!response.ok) throw new ApiError(response.status, response.statusText);
+    return response.blob();
   },
 
   attacks: (category?: string) =>

@@ -1,4 +1,6 @@
+import { useState } from "react";
 import { NavLink, Outlet } from "react-router-dom";
+import { getStoredApiKey, storeApiKey } from "../api";
 import { ShieldMark } from "./icons";
 
 const NAV = [
@@ -9,6 +11,7 @@ const NAV = [
 ];
 
 export function Layout() {
+  const [apiKey, setApiKey] = useState(getStoredApiKey);
   return (
     <div className="app">
       <aside className="sidebar">
@@ -30,6 +33,18 @@ export function Layout() {
             </NavLink>
           ))}
         </nav>
+        <details className="api-key">
+          <summary>API key</summary>
+          <input
+            value={apiKey}
+            placeholder="as_live_…"
+            onChange={(event) => {
+              setApiKey(event.target.value);
+              storeApiKey(event.target.value.trim());
+            }}
+          />
+          <p>Only needed when the server requires authentication.</p>
+        </details>
         <div className="sidebar-footer">
           <span className="dot" /> MVP · v0.1.0
         </div>

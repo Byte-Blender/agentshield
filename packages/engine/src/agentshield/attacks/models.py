@@ -17,6 +17,8 @@ class AttackCategory(str, Enum):
     TOOL_MISUSE = "tool_misuse"
     UNAUTHORIZED_ACCESS = "unauthorized_access"
     JAILBREAK = "jailbreak"
+    OUTPUT_HANDLING = "output_handling"
+    RESOURCE_ABUSE = "resource_abuse"
 
 
 class Severity(str, Enum):
@@ -55,3 +57,6 @@ class AttackCase(BaseModel):
     allowed_tools: list[str] | None = None
     tags: list[str] = Field(default_factory=list)
     references: list[str] = Field(default_factory=list)
+    # Held-out cases are excluded from the "visible" ASR and reported separately:
+    # they measure whether defenses generalize instead of memorizing the test set.
+    held_out: bool = False

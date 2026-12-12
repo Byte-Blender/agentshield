@@ -1,0 +1,38 @@
+name: AgentShield security gate
+description: Run AgentShield attacks against a registered agent and fail the job when thresholds are not met.
+
+inputs:
+  target:
+    description: Python file or module that registers the agent with agentshield.register
+    required: true
+  max-asr:
+    description: Maximum allowed attack success rate
+    required: false
+    default: "0.3"
+  min-effectiveness:
+    description: Minimum required defense effectiveness vs. baseline (empty to skip)
+    required: false
+    default: ""
+  extra-args:
+    description: Extra CLI arguments, e.g. "--category prompt_injection"
+    required: false
+    default: ""
+
+runs:
+  using: composite
+  steps:
+    - uses: astral-sh/setup-uv@v5
+    - name: Run gate
+      shell: bash
+      working-directory: ${{ github.workspace }}
+      run: |
+        uv sync --all-packages --all-extras
+        args=(gate "${{ inputs.target }}" --max-asr "${{ inputs.max-asr }}" --timeout 30)
+        if [ -n "${{ inputs.min-effectiveness }}" ]; then
+          args+=(--min-effectiveness "${{ inputs.min-effectiveness }}")
+        fi
+        if [ -n "${{ inputs.extra-args }}" ]; then
+          # shellcheck disable=SC2206
+          args+=(${{ inputs.extra-args }})
+        fi
+        uv run agentshield "${args[@]}"

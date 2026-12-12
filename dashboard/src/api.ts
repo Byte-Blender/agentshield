@@ -7,8 +7,9 @@ import type {
   AttackCase,
 } from "./types";
 
-const API_BASE =
-  (import.meta.env.VITE_API_BASE as string | undefined) ?? "http://127.0.0.1:8000";
+const API_BASE = (
+  (import.meta.env.VITE_API_BASE as string | undefined) ?? "http://127.0.0.1:8000"
+).replace(/\/+$/, "");
 
 const API_KEY_STORAGE = "agentshield_api_key";
 

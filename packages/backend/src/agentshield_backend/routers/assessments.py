@@ -14,7 +14,6 @@ from ..auth import AuthUser, optional_user
 from ..models import Agent, Assessment
 from ..schemas import AssessmentCreate, AssessmentOut, AssessmentSummary
 from ..services.assessments import execute_assessment
-from ..services.usage import enforce_assessment_quota
 
 router = APIRouter(prefix="/assessments", tags=["assessments"])
 
@@ -63,7 +62,6 @@ def create_assessment(
         agent = session.get(Agent, payload.agent_id)
         if agent is None or (user is not None and agent.user_id != user.id):
             raise HTTPException(status_code=404, detail="agent not found")
-        enforce_assessment_quota(db, user)
         assessment = Assessment(
             agent_id=payload.agent_id,
             user_id=user.id if user else None,

@@ -72,8 +72,6 @@ class PlanOut(BaseModel):
     key: str
     name: str
     price_inr: str
-    max_agents: int | None
-    max_assessments_per_month: int | None
     includes: list[str]
 
 

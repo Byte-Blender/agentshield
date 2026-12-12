@@ -91,16 +91,15 @@ def test_duplicate_email_rejected(auth_client):
     assert response.status_code == 409
 
 
-def test_agent_quota_on_free_plan(auth_client):
+def test_no_agent_limit(auth_client):
     headers = {"X-API-Key": register(auth_client)["api_key"]}
-    first = auth_client.post(
-        "/api/v1/agents", json={"name": "a1", "module_path": "test_agent.py"}, headers=headers
-    )
-    assert first.status_code == 201
-    second = auth_client.post(
-        "/api/v1/agents", json={"name": "a2", "module_path": "test_agent.py"}, headers=headers
-    )
-    assert second.status_code == 402
+    for name in ("a1", "a2", "a3"):
+        response = auth_client.post(
+            "/api/v1/agents",
+            json={"name": name, "module_path": "test_agent.py"},
+            headers=headers,
+        )
+        assert response.status_code == 201, response.text
 
 
 def test_agents_are_scoped_per_user(auth_client):

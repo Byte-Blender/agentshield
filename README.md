@@ -148,7 +148,7 @@ SQLite by default (`data/agentshield.db`), PostgreSQL via `AGENTSHIELD_DATABASE_
 | GET | `/api/v1/assessments/{id}/report` | Markdown report |
 | GET | `/api/v1/assessments/{id}/report.pdf` | PDF report |
 
-API-key auth is enforced when `AGENTSHIELD_AUTH_REQUIRED=1`; plan quotas (free/developer/team/enterprise) are applied per user. Agents are Python files inside the configured agents directory (`AGENTSHIELD_AGENTS_DIR`, defaults to `examples/`) that register themselves with `agentshield.register(...)`.
+API-key auth is enforced when `AGENTSHIELD_AUTH_REQUIRED=1`. Subscription plans are informational only - there are no agent or assessment limits. Agents are Python files inside the configured agents directory (`AGENTSHIELD_AGENTS_DIR`, defaults to `examples/`) that register themselves with `agentshield.register(...)`.
 
 ## Dashboard
 
@@ -172,9 +172,9 @@ cd dashboard; npm run build   # typecheck + production build
 - [x] Phase 2 - security engine (contract, sandbox, attack library, detectors, metrics, held-out testing, reports)
 - [x] Phase 3 - agent integration (SDK, CLI, REST adapter)
 - [x] Phase 4 - dashboard (React)
-- [x] Phase 5 - reporting (Markdown + PDF) and auth (API keys, plan quotas)
+- [x] Phase 5 - reporting (Markdown + PDF) and auth (API keys)
 - [x] Phase 6 - CI/CD gate (CLI gate + reusable GitHub Action)
-- [~] Phase 7 - billing scaffold (plans/quotas enforced; card payments need a processor account)
+- [~] Phase 7 - billing scaffold (plan catalogue only; card payments need a processor account)
 - [~] Phase 8 - deployment (Dockerfiles + compose ready; hosting needs an environment)
 
 ## Safety

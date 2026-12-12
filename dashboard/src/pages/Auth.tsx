@@ -38,7 +38,7 @@ export function Auth() {
         <div>
           <h1>{mode === "register" ? "Create your account" : "Welcome back"}</h1>
           <p className="muted">
-            Free plan included: 1 agent and 10 assessments per month.
+            Create an account to connect agents and run assessments.
           </p>
         </div>
       </header>

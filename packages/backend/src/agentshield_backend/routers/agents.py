@@ -9,7 +9,6 @@ from ..auth import AuthUser, optional_user
 from ..models import Agent
 from ..schemas import AgentCreate, AgentOut
 from ..services.assessments import resolve_agent_module
-from ..services.usage import enforce_agent_quota
 
 router = APIRouter(prefix="/agents", tags=["agents"])
 
@@ -26,8 +25,6 @@ def create_agent(
         resolve_agent_module(settings, payload.module_path)
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
-
-    enforce_agent_quota(db, user)
 
     with db.session() as session:
         existing = session.scalar(select(Agent).where(Agent.name == payload.name))

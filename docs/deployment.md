@@ -96,6 +96,6 @@ Paste the returned `api_key` into the dashboard sidebar (**API key**) and connec
 
 These need third-party accounts/credentials, so they are documented instead of faked:
 
-- **Payments** - plans and quotas are enforced, but no card payments. Stripe (or Razorpay for India) needs merchant credentials; the plan catalogue lives in `packages/backend/src/agentshield_backend/plans.py`.
+- **Payments** - the plan catalogue is informational and no limits are enforced; collecting card payments still needs merchant credentials (Stripe/Razorpay).
 - **GitHub App** - the reusable security gate action works with a repository checkout (`.github/actions/agentshield-gate`); posting PR comments or blocking merges via branch protection requires a GitHub App/token configured in the repository settings.
 - **Cloud hosting** - any Docker host works; DNS certificates are environment-specific.

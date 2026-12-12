@@ -1,7 +1,7 @@
 """Plan catalogue and current usage.
 
-Plans and quotas are enforced, but payment collection is not wired up: that
-needs merchant credentials for a provider such as Stripe.
+Plans are informational only - no limits are enforced. Payment collection is
+not wired up: that needs merchant credentials for a provider such as Stripe.
 """
 
 from __future__ import annotations

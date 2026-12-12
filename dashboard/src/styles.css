@@ -123,14 +123,26 @@ code {
   display: flex;
   align-items: center;
   gap: 8px;
-  margin-top: auto;
   padding: 0 8px;
   color: var(--muted);
   font-size: 12px;
 }
 
-.api-key {
+.account {
   margin-top: auto;
+  padding: 0 8px;
+}
+
+.nav-button {
+  width: 100%;
+  background: none;
+  border: none;
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+}
+
+.api-key {
   padding: 0 8px;
   color: var(--muted);
   font-size: 12px;
@@ -563,6 +575,31 @@ code {
   border-radius: var(--radius-sm);
   color: var(--danger);
   font-size: 13.5px;
+}
+
+.alert.info {
+  background: rgba(129, 140, 248, 0.1);
+  border-color: rgba(129, 140, 248, 0.35);
+  color: var(--accent-2);
+}
+
+.alert a {
+  color: inherit;
+  text-decoration: underline;
+}
+
+/* ---------- auth ---------- */
+
+.auth-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  max-width: 540px;
+}
+
+.auth-tabs {
+  display: flex;
+  gap: 8px;
 }
 
 /* ---------- agents ---------- */

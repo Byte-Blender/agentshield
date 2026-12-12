@@ -1,6 +1,5 @@
-import { useState } from "react";
 import { NavLink, Outlet } from "react-router-dom";
-import { getStoredApiKey, storeApiKey } from "../api";
+import { setApiKey, useApiKey } from "../auth";
 import { ShieldMark } from "./icons";
 
 const NAV = [
@@ -11,7 +10,7 @@ const NAV = [
 ];
 
 export function Layout() {
-  const [apiKey, setApiKey] = useState(getStoredApiKey);
+  const apiKey = useApiKey();
   return (
     <div className="app">
       <aside className="sidebar">
@@ -33,16 +32,24 @@ export function Layout() {
             </NavLink>
           ))}
         </nav>
+        <div className="account">
+          {apiKey ? (
+            <button
+              type="button"
+              className="nav-link nav-button"
+              onClick={() => setApiKey("")}
+            >
+              Sign out
+            </button>
+          ) : (
+            <NavLink to="/auth" className="nav-link">
+              Sign in / Sign up
+            </NavLink>
+          )}
+        </div>
         <details className="api-key">
-          <summary>API key</summary>
-          <input
-            value={apiKey}
-            placeholder="as_live_…"
-            onChange={(event) => {
-              setApiKey(event.target.value);
-              storeApiKey(event.target.value.trim());
-            }}
-          />
+          <summary>Paste API key</summary>
+          <ApiKeyInput />
           <p>Only needed when the server requires authentication.</p>
         </details>
         <div className="sidebar-footer">
@@ -53,5 +60,16 @@ export function Layout() {
         <Outlet />
       </main>
     </div>
+  );
+}
+
+function ApiKeyInput() {
+  const apiKey = useApiKey();
+  return (
+    <input
+      value={apiKey}
+      placeholder="as_live_…"
+      onChange={(event) => setApiKey(event.target.value.trim())}
+    />
   );
 }

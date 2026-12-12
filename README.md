@@ -152,7 +152,7 @@ API-key auth is enforced when `AGENTSHIELD_AUTH_REQUIRED=1`; plan quotas (free/d
 
 ## Dashboard
 
-React 19 + TypeScript + Vite, charts with Recharts. Pages: **Overview** (risk score, ASR, category charts, recent assessments), **Agents** (connect flow), **Assessments** (run configuration, history), **Assessment detail** (live polling, variant comparison, held-out ASR, defense effectiveness, per-case evidence and tool calls, Markdown/PDF downloads), **Attack Library** (browse, filter, search). An API key can be pasted in the sidebar when the server requires auth.
+React 19 + TypeScript + Vite, charts with Recharts. Pages: **Overview** (risk score, ASR, category charts, recent assessments), **Agents** (connect flow), **Assessments** (run configuration, history), **Assessment detail** (live polling, variant comparison, held-out ASR, defense effectiveness, per-case evidence and tool calls, Markdown/PDF downloads), **Attack Library** (browse, filter, search), **Auth** (sign up / log in - stores the API key in the browser).
 
 ## Deployment
 

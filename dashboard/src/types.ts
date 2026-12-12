@@ -12,6 +12,13 @@ export interface AgentCreate {
   module_path: string;
 }
 
+export interface ApiKeyResponse {
+  user_id: number;
+  email: string;
+  plan: string;
+  api_key: string;
+}
+
 export interface CategoryMetrics {
   category: string;
   total: number;

@@ -4,6 +4,7 @@ import { Agents } from "./pages/Agents";
 import { AssessmentDetail } from "./pages/AssessmentDetail";
 import { Assessments } from "./pages/Assessments";
 import { AttackLibrary } from "./pages/AttackLibrary";
+import { Auth } from "./pages/Auth";
 import { Overview } from "./pages/Overview";
 
 export function App() {
@@ -12,6 +13,7 @@ export function App() {
       <Routes>
         <Route element={<Layout />}>
           <Route index element={<Overview />} />
+          <Route path="auth" element={<Auth />} />
           <Route path="agents" element={<Agents />} />
           <Route path="assessments" element={<Assessments />} />
           <Route path="assessments/:id" element={<AssessmentDetail />} />

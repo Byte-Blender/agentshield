@@ -1,6 +1,8 @@
+import { getApiKey } from "./auth";
 import type {
   Agent,
   AgentCreate,
+  ApiKeyResponse,
   AssessmentCreate,
   AssessmentOut,
   AssessmentSummary,
@@ -11,19 +13,8 @@ const API_BASE = (
   (import.meta.env.VITE_API_BASE as string | undefined) ?? "http://127.0.0.1:8000"
 ).replace(/\/+$/, "");
 
-const API_KEY_STORAGE = "agentshield_api_key";
-
-export function getStoredApiKey(): string {
-  return localStorage.getItem(API_KEY_STORAGE) ?? "";
-}
-
-export function storeApiKey(key: string): void {
-  if (key) localStorage.setItem(API_KEY_STORAGE, key);
-  else localStorage.removeItem(API_KEY_STORAGE);
-}
-
 function authHeaders(): Record<string, string> {
-  const apiKey = getStoredApiKey();
+  const apiKey = getApiKey();
   return apiKey ? { "X-API-Key": apiKey } : {};
 }
 
@@ -61,6 +52,17 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
 }
 
 export const api = {
+  register: (email: string, password: string) =>
+    request<ApiKeyResponse>("/api/v1/auth/register", {
+      method: "POST",
+      body: JSON.stringify({ email, password }),
+    }),
+  login: (email: string, password: string) =>
+    request<ApiKeyResponse>("/api/v1/auth/login", {
+      method: "POST",
+      body: JSON.stringify({ email, password }),
+    }),
+
   agents: () => request<Agent[]>("/api/v1/agents"),
   availableModules: () => request<string[]>("/api/v1/agents/available"),
   createAgent: (payload: AgentCreate) =>

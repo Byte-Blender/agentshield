@@ -1,0 +1,22 @@
+# Render blueprint for the AgentShield API (free web service).
+# The dashboard deploys separately as a static site (Vercel / Netlify / Cloudflare Pages).
+#
+# Free-plan notes:
+# - The service sleeps after 15 minutes without traffic and takes ~1 minute to wake.
+# - The disk is ephemeral: SQLite data resets on sleep/redeploy. Set
+#   AGENTSHIELD_DATABASE_URL to a free PostgreSQL (e.g. Neon) for persistence,
+#   and include the backend's `postgres` extra in the image build.
+services:
+  - type: web
+    name: agentshield-api
+    runtime: docker
+    plan: free
+    dockerfilePath: ./packages/backend/Dockerfile
+    dockerContext: .
+    envVars:
+      - key: AGENTSHIELD_AUTH_REQUIRED
+        value: "1"
+      - key: AGENTSHIELD_CORS_ORIGINS
+        value: https://your-dashboard.vercel.app
+      - key: AGENTSHIELD_DATABASE_URL
+        sync: false

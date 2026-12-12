@@ -15,6 +15,10 @@ dev = [
     "pytest>=8.0",
     "httpx>=0.27",
 ]
+# Needed only when AGENTSHIELD_DATABASE_URL points at PostgreSQL.
+postgres = [
+    "psycopg[binary]>=3.1",
+]
 
 [project.scripts]
 agentshield-backend = "agentshield_backend.main:run"

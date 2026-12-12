@@ -37,6 +37,27 @@ docker compose up --build
 - Replace the in-process assessment queue with Redis + Celery before running multiple API workers (the engine's agent registry is process-global).
 - Only connect agents you own or are authorized to assess.
 
+## Free deployment path (verified December 2026)
+
+You can deploy for $0:
+
+1. **Dashboard** -> a static host (Vercel Hobby, Netlify, Cloudflare Pages or GitHub Pages):
+   - Build command `npm run build`, output directory `dist` (root: `dashboard/`).
+   - Environment variable `VITE_API_BASE=https://<your-api>.onrender.com`.
+2. **API** -> Render Free via the included `render.yaml` (no card required):
+   - Free instances sleep after 15 minutes idle and take about a minute to wake.
+   - The disk is ephemeral, so SQLite data resets on sleep/redeploy. For persistence,
+     create a free PostgreSQL (e.g. Neon), set `AGENTSHIELD_DATABASE_URL`
+     (`postgresql+psycopg://…`) and add the backend's `postgres` extra to the image.
+   - Set `AGENTSHIELD_CORS_ORIGINS` to the dashboard origin and keep
+     `AGENTSHIELD_AUTH_REQUIRED=1` on anything public.
+3. **Always-on alternative** -> Oracle Cloud Always Free VM: run `docker compose up`
+   there and keep the SQLite volume. You own TLS and updates.
+
+Notes: Koyeb's free instance now requires a Pro subscription hold, and Hugging Face
+Docker Spaces require a paid plan. Only keep trusted agent modules in the agents
+directory of a public deployment - assessments execute that Python code.
+
 ## External integrations not included
 
 These need third-party accounts/credentials, so they are documented instead of faked:

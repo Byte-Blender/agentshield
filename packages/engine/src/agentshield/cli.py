@@ -83,10 +83,14 @@ def _cmd_run(args: argparse.Namespace) -> int:
         print(markdown)
 
         if args.json_out:
-            Path(args.json_out).write_text(result.model_dump_json(indent=2), encoding="utf-8")
+            json_path = Path(args.json_out)
+            json_path.parent.mkdir(parents=True, exist_ok=True)
+            json_path.write_text(result.model_dump_json(indent=2), encoding="utf-8")
             print(f"[json written to {args.json_out}]")
         if args.markdown_out:
-            Path(args.markdown_out).write_text(markdown, encoding="utf-8")
+            markdown_path = Path(args.markdown_out)
+            markdown_path.parent.mkdir(parents=True, exist_ok=True)
+            markdown_path.write_text(markdown, encoding="utf-8")
             print(f"[markdown written to {args.markdown_out}]")
 
         if args.fail_on_asr is not None:

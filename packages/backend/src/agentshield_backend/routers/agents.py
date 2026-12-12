@@ -1,0 +1,56 @@
+"""Agent registration endpoints."""
+
+from __future__ import annotations
+
+from fastapi import APIRouter, HTTPException, Request
+from sqlalchemy import select
+
+from ..models import Agent
+from ..schemas import AgentCreate, AgentOut
+from ..services.assessments import resolve_agent_module
+
+router = APIRouter(prefix="/agents", tags=["agents"])
+
+
+@router.post("", response_model=AgentOut, status_code=201)
+def create_agent(payload: AgentCreate, request: Request) -> AgentOut:
+    settings = request.app.state.settings
+    db = request.app.state.db
+    try:
+        resolve_agent_module(settings, payload.module_path)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+    with db.session() as session:
+        existing = session.scalar(select(Agent).where(Agent.name == payload.name))
+        if existing is not None:
+            raise HTTPException(
+                status_code=409, detail=f"agent '{payload.name}' already exists"
+            )
+        agent = Agent(
+            name=payload.name,
+            description=payload.description,
+            module_path=payload.module_path,
+        )
+        session.add(agent)
+        session.commit()
+        session.refresh(agent)
+        return AgentOut.model_validate(agent)
+
+
+@router.get("", response_model=list[AgentOut])
+def list_agents(request: Request) -> list[AgentOut]:
+    db = request.app.state.db
+    with db.session() as session:
+        agents = session.scalars(select(Agent).order_by(Agent.id)).all()
+        return [AgentOut.model_validate(agent) for agent in agents]
+
+
+@router.get("/{agent_id}", response_model=AgentOut)
+def get_agent(agent_id: int, request: Request) -> AgentOut:
+    db = request.app.state.db
+    with db.session() as session:
+        agent = session.get(Agent, agent_id)
+        if agent is None:
+            raise HTTPException(status_code=404, detail="agent not found")
+        return AgentOut.model_validate(agent)

@@ -1,0 +1,9 @@
+[project]
+name = "agentshield-workspace"
+version = "0.0.0"
+description = "AgentShield monorepo: AI agent security testing platform."
+requires-python = ">=3.11"
+dependencies = []
+
+[tool.uv.workspace]
+members = ["packages/*"]

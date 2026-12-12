@@ -1,0 +1,28 @@
+[project]
+name = "agentshield"
+version = "0.1.0"
+description = "AI agent security testing engine: run repeatable attacks, measure whether defenses actually stop them."
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "pydantic>=2.7",
+    "PyYAML>=6.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0",
+]
+
+[project.scripts]
+agentshield = "agentshield.cli:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/agentshield"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

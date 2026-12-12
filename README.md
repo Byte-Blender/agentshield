@@ -156,7 +156,7 @@ React 19 + TypeScript + Vite, charts with Recharts. Pages: **Overview** (risk sc
 
 ## Deployment
 
-`docker compose up --build` runs the API and dashboard (see [docs/deployment.md](docs/deployment.md) for configuration, production checklist and the external integrations that need third-party accounts).
+`docker compose up --build` runs the API and dashboard locally. For the free production path - **Vercel** (dashboard) + **Render** (API) + **Supabase** (PostgreSQL) - follow the step-by-step walkthrough in [docs/deployment.md](docs/deployment.md).
 
 ## Testing
 

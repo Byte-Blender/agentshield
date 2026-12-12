@@ -37,26 +37,60 @@ docker compose up --build
 - Replace the in-process assessment queue with Redis + Celery before running multiple API workers (the engine's agent registry is process-global).
 - Only connect agents you own or are authorized to assess.
 
-## Free deployment path (verified December 2026)
+## Deploy: Vercel (frontend) + Render (backend) + Supabase (database)
 
-You can deploy for $0:
+All three have free tiers. Total cost: $0. Order matters because each step needs an URL from the previous one.
 
-1. **Dashboard** -> a static host (Vercel Hobby, Netlify, Cloudflare Pages or GitHub Pages):
-   - Build command `npm run build`, output directory `dist` (root: `dashboard/`).
-   - Environment variable `VITE_API_BASE=https://<your-api>.onrender.com`.
-2. **API** -> Render Free via the included `render.yaml` (no card required):
-   - Free instances sleep after 15 minutes idle and take about a minute to wake.
-   - The disk is ephemeral, so SQLite data resets on sleep/redeploy. For persistence,
-     create a free PostgreSQL (e.g. Neon), set `AGENTSHIELD_DATABASE_URL`
-     (`postgresql+psycopg://…`) and add the backend's `postgres` extra to the image.
-   - Set `AGENTSHIELD_CORS_ORIGINS` to the dashboard origin and keep
-     `AGENTSHIELD_AUTH_REQUIRED=1` on anything public.
-3. **Always-on alternative** -> Oracle Cloud Always Free VM: run `docker compose up`
-   there and keep the SQLite volume. You own TLS and updates.
+### 1. Database - Supabase
 
-Notes: Koyeb's free instance now requires a Pro subscription hold, and Hugging Face
-Docker Spaces require a paid plan. Only keep trusted agent modules in the agents
-directory of a public deployment - assessments execute that Python code.
+1. Create a project at [supabase.com](https://supabase.com) (free plan), pick the region closest to your Render region.
+2. Open **Project Settings -> Database -> Connection string**. Copy the **Session pooler** URI (host `...pooler.supabase.com`, port `5432`). The direct connection is IPv6-only, which many hosts cannot reach.
+3. Convert it to a SQLAlchemy URL for psycopg:
+
+```
+postgresql+psycopg://postgres.<project-ref>:<db-password>@aws-0-<region>.pooler.supabase.com:5432/postgres?sslmode=require
+```
+
+Tables are created automatically when the API starts (`create_all` in the lifespan). Nothing to run manually.
+
+### 2. Backend - Render
+
+1. Push this repository to GitHub.
+2. Render -> **New -> Blueprint**, select the repo - it picks up `render.yaml`. (Or New Web Service -> Docker, Dockerfile `packages/backend/Dockerfile`, context `.`.)
+3. Set the environment variables:
+   - `AGENTSHIELD_DATABASE_URL` = the Supabase URL from step 1 (mark as secret)
+   - `AGENTSHIELD_AUTH_REQUIRED` = `1` (already in the blueprint)
+   - `AGENTSHIELD_CORS_ORIGINS` = your Vercel URL (fill in after step 3; Render restarts on change)
+4. Deploy, then check `https://<service>.onrender.com/health`.
+
+Free-tier notes: the service sleeps after 15 minutes without traffic (~1 minute to wake), and the disk is ephemeral - which is why the database lives in Supabase.
+
+### 3. Frontend - Vercel
+
+1. Vercel -> **Add New Project**, import the same repository.
+2. **Root Directory:** `dashboard`. Framework preset: Vite. Build `npm run build`, output `dist` (auto-detected).
+3. Environment variable: `VITE_API_BASE` = `https://<service>.onrender.com` (your Render URL).
+4. Deploy. `dashboard/vercel.json` already rewrites all routes to `index.html` so deep links like `/assessments/1` survive a refresh.
+5. Copy the Vercel URL into Render's `AGENTSHIELD_CORS_ORIGINS` and wait for the restart.
+
+### 4. Create an account and connect
+
+With auth enabled, create a user and get an API key:
+
+```powershell
+Invoke-RestMethod -Method Post -Uri https://<service>.onrender.com/api/v1/auth/register `
+  -ContentType "application/json" `
+  -Body '{"email": "you@example.com", "password": "a-long-password"}'
+```
+
+Paste the returned `api_key` into the dashboard sidebar (**API key**) and connect the demo agent (`demo_agent.py` is inside the image) or your own module.
+
+### Caveats
+
+- Render free instances sleep; the first dashboard request after idle can take ~1 minute.
+- Supabase free projects pause after long inactivity and have storage limits.
+- Keep `AGENTSHIELD_AUTH_REQUIRED=1` on anything public, and only keep trusted agent modules in the agents directory - assessments execute that Python code.
+- After changing the Render env vars, redeploy/restart before testing the dashboard.
 
 ## External integrations not included
 

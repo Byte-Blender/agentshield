@@ -81,6 +81,12 @@ def test_register_agent_and_duplicate(client):
     assert duplicate.status_code == 409
 
 
+def test_available_agent_modules(client):
+    response = client.get("/api/v1/agents/available")
+    assert response.status_code == 200
+    assert response.json() == ["test_agent.py"]
+
+
 def test_register_agent_rejects_path_escape(client):
     response = client.post(
         "/api/v1/agents",

@@ -46,6 +46,20 @@ def list_agents(request: Request) -> list[AgentOut]:
         return [AgentOut.model_validate(agent) for agent in agents]
 
 
+@router.get("/available", response_model=list[str])
+def list_available_modules(request: Request) -> list[str]:
+    """Python files inside the agents directory that can be connected."""
+    settings = request.app.state.settings
+    root = settings.agents_dir.resolve()
+    if not root.is_dir():
+        return []
+    return sorted(
+        path.relative_to(root).as_posix()
+        for path in root.rglob("*.py")
+        if not path.name.startswith("_") and "__pycache__" not in path.parts
+    )
+
+
 @router.get("/{agent_id}", response_model=AgentOut)
 def get_agent(agent_id: int, request: Request) -> AgentOut:
     db = request.app.state.db

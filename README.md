@@ -12,6 +12,7 @@ This repository is the MVP implementation of the [AgentShield product plan](Agen
 packages/
   engine/    agentshield        - security engine, SDK, CLI, attack library
   backend/   agentshield-backend - FastAPI + SQLite API (Postgres-ready)
+dashboard/   React + TypeScript + Vite web UI
 examples/
   demo_agent.py                 - a deliberately gullible demo agent (no LLM needed)
 ```
@@ -35,7 +36,14 @@ The demo agent is intentionally weak: the **baseline** variant falls for most at
 ```powershell
 # Backend (API on http://127.0.0.1:8000, docs at /docs)
 uv run agentshield-backend
+
+# Dashboard (http://localhost:5173) - in a second terminal
+cd dashboard
+npm install
+npm run dev
 ```
+
+The dashboard talks to `http://127.0.0.1:8000` by default; override with `VITE_API_BASE`.
 
 ## The agent contract
 
@@ -124,11 +132,16 @@ SQLite by default (`data/agentshield.db`), PostgreSQL via `AGENTSHIELD_DATABASE_
 
 Agents are Python files inside the configured agents directory (`AGENTSHIELD_AGENTS_DIR`, defaults to `examples/`), which register themselves with `agentshield.register(...)`.
 
+## Dashboard
+
+React 19 + TypeScript + Vite, charts with Recharts. Pages: **Overview** (risk score, ASR, category charts, recent assessments), **Agents** (connect flow), **Assessments** (run configuration, history, live polling), **Assessment detail** (variant comparison, defense effectiveness, per-case evidence and tool calls, report download), **Attack Library** (browse, filter, search).
+
 ## Testing
 
 ```powershell
 uv run pytest packages/engine/tests -q
 uv run pytest packages/backend/tests -q
+cd dashboard; npm run build   # typecheck + production build
 ```
 
 ## Status
@@ -136,7 +149,7 @@ uv run pytest packages/backend/tests -q
 - [x] Phase 1 - product foundation (repo, engine package, backend package)
 - [x] Phase 2 - security engine (contract, sandbox, attack library, detectors, metrics, reports)
 - [x] Phase 3 - agent integration (SDK + CLI; REST/Docker adapters next)
-- [ ] Phase 4 - dashboard (React)
+- [x] Phase 4 - dashboard (React): overview, connect agent, run assessment, live execution, attack library, vulnerability evidence (billing/settings pages pending)
 - [ ] Phase 5 - reporting (PDF export)
 - [ ] Phase 6 - CI/CD gate (GitHub Actions)
 - [ ] Phase 7 - billing
